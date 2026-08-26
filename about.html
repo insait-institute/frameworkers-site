@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<!-- FrameWorkers demo site — RESEARCH (intro + why-not-pipeline + three modules each with its results + end-to-end + team). -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FrameWorkers — Research</title>
+<link rel="stylesheet" href="assets/styles.css?v=82" />
+<script src="assets/app.js?v=70" defer></script>
+</head>
+<body data-page="about">
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="brand-group">
+        <a class="brand" href="index.html"><img src="assets/logo_wordmark_t.png" alt="FrameWorkers" class="brand-logo" /></a>
+        <div class="brand-byline">
+          <span class="by-text">by</span>
+          <a href="https://insait.ai" target="_blank" rel="noopener noreferrer" class="insait-link">
+            <img src="assets/insait-logo.svg" alt="INSAIT" class="insait-logo" />
+          </a>
+        </div>
+      </div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="films.html">Films</a>
+        <a href="about.html" class="active">Research</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">FrameWorkers is a <span class="gtext">multi-agent system</span></h2>
+        <p class="section-sub">Instead of one model doing everything, video production is split among specialized AI agents, each owning a single job. A trained <b>Director</b> plans the production and re-plans on failure, an <b>Assistant</b> executes every step in a shared workspace, and a crew of specialist <b>sub-agents</b> does the creative work — replacing a fixed pipeline with a closed, recoverable loop.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">Why not a <span class="gtext">fixed pipeline</span></h2>
+        <p class="section-sub">Real video-making spans scripting, asset management, and cross-shot consistency — and different inputs need different workflows. A hand-wired pipeline is brittle; a zero-shot LLM struggles with long-horizon planning and multimodal asset routing. FrameWorkers instead treats video creation as <b>dynamic task management</b>: every task flows through one closed loop.</p>
+      </div>
+      <div class="steps" style="grid-template-columns:repeat(4,1fr)">
+        <div class="step"><div class="n">1</div><h3>Plan</h3>
+          <p>The Director edits the task stack from the intent, agent descriptors, and current state.</p></div>
+        <div class="step"><div class="n">2</div><h3>Execute</h3>
+          <p>The Assistant resolves inputs from the workspace and invokes the right specialist agent.</p></div>
+        <div class="step"><div class="n">3</div><h3>Check</h3>
+          <p>Outputs are parsed, validated, and written back as assets, memory, and logs.</p></div>
+        <div class="step"><div class="n">4</div><h3>Re-plan</h3>
+          <p>On failure, the Director revises the remaining tasks — recover, don't restart.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="module-split">
+        <div class="module-diagram"><img src="assets/mod_director.png?v=3" alt="Director orchestrating a dynamic task stack in a self-correcting loop" loading="lazy" /></div>
+      <div class="section-head">
+        <div class="eyebrow" style="margin-bottom:12px">Module 1 · Planning</div>
+        <h2 class="section-title">The <span class="gtext">Director</span> &amp; the dynamic task stack</h2>
+        <p class="section-sub">The orchestrator. It reads the brief, the agent descriptors, and current state, then edits a dynamic task stack — adding, reordering, and re-planning on failure, never a hard-coded graph. And it is <b>trained, not just prompted</b>: fine-tuned with SFT&nbsp;+&nbsp;RL so it picks the right agents, orders them by dependency, and recovers from failures.</p>
+      </div>
+      </div>
+      <div class="chart-card" style="max-width:1080px;margin:0 auto 18px">
+        <h3 class="chart-title">Director routing accuracy</h3>
+        <p class="chart-sub">Given a request, does the Director pick the right specialist agents and put them in the
+          right order? We compare its plan against a known-correct agent chain on held-out test cases and count only
+          an exact match. Ours is a Qwen3-8B model fine-tuned with SFT + GRPO.</p>
+        <div class="hbar-group">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:88.4%"></div></div>
+            <span class="hbar-value">88.4%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Gemini 3 Pro Preview</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:71.2%"></div></div>
+            <span class="hbar-value">71.2%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Gemini 2.5 Pro</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:66.3%"></div></div>
+            <span class="hbar-value">66.3%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Qwen3.6 Plus</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:55.9%"></div></div>
+            <span class="hbar-value">55.9%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">GPT-4o</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:50.5%"></div></div>
+            <span class="hbar-value">50.5%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">DeepSeek-V3</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:39.4%"></div></div>
+            <span class="hbar-value">39.4%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Qwen3-8B (base)</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:24.5%"></div></div>
+            <span class="hbar-value">24.5%</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Qwen3-4B (base)</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:12.5%"></div></div>
+            <span class="hbar-value">12.5%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-banner" style="margin:18px auto 0">
+        <h3 class="chart-title">Runtime recovery</h3>
+        <p class="chart-sub">If a step fails partway through a production, can the Director recover — build a new
+          valid plan from where things broke — instead of the whole run failing?</p>
+        <div class="rec-split">
+          <div class="rec-cell">
+            <div class="v">99.8%</div>
+            <div class="k">Re-plan · missing step</div>
+            <div class="d">A required producer task is removed; the Director detects the broken dependency and inserts the missing step (plan-level, 495 cases).</div>
+          </div>
+          <div class="rec-cell">
+            <div class="v">93.5%</div>
+            <div class="k">Replace · rejected output</div>
+            <div class="d">A quality gate rejects an artifact; the Director selects a corrective step — regenerate or refine — before continuing (execution-level, 496 cases).</div>
+          </div>
+        </div>
+        <p class="chart-sub" style="margin-top:14px">96.7% overall recovery across 991 perturbed executions — with no explicit recovery training.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="module-split">
+        <div class="module-diagram"><img src="assets/mod_assistant.png?v=3" alt="The Assistant routing inputs and outputs through a shared workspace" loading="lazy" /></div>
+      <div class="section-head">
+        <div class="eyebrow" style="margin-bottom:12px">Module 2 · Execution</div>
+        <h2 class="section-title">The <span class="gtext">Assistant</span> &amp; the workspace</h2>
+        <p class="section-sub">The execution runtime. It resolves each task’s inputs, invokes the chosen agent, validates the output, and persists everything to a shared workspace — assets, global memory, and logs. A <b>“strict-out, loose-in”</b> contract keeps agents decoupled and recoverable.</p>
+      </div>
+      </div>
+      <div class="chart-card" style="max-width:1080px;margin:0 auto">
+          <h3 class="chart-title">Execution robustness</h3>
+          <p class="chart-sub">Once the Director has a plan, can the Assistant actually carry it out end to end —
+            every agent call completing, every output validating, nothing lost to a workspace error? Case-level pass
+            rate on a 204-case stratified suite, by the LLM backend powering execution.</p>
+          <div class="hbar-group">
+            <div class="hbar-row ours">
+              <span class="hbar-label">Gemini 2.5 Flash</span>
+              <div class="hbar-track"><div class="hbar-fill ours" style="width:100%"></div></div>
+              <span class="hbar-value">100%</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">Gemini 2.0 Flash</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:91.67%"></div></div>
+              <span class="hbar-value">91.7%</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">GPT-4o-mini</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:81.37%"></div></div>
+              <span class="hbar-value">81.4%</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">GPT-4o</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:61.76%"></div></div>
+              <span class="hbar-value">61.8%</span>
+            </div>
+          </div>
+          <p class="chart-sub" style="margin-top:16px">Gemini 2.5 Flash — the backend FrameWorkers ships with — completes every case with zero orchestration, routing, or workspace-level failures.</p>
+        </div>
+
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="module-split">
+        <div class="module-diagram"><img src="assets/mod_agents.png?v=3" alt="A pluggable catalog of sub-agents with a subset selected into a chain" loading="lazy" /></div>
+      <div class="section-head">
+        <div class="eyebrow" style="margin-bottom:12px">Module 3 · The crew</div>
+        <h2 class="section-title">A catalog of <span class="gtext">sub-agents</span></h2>
+        <p class="section-sub">Capability as a catalog, not a graph. Each sub-agent is a self-contained module owning one capability, described by its inputs, outputs, and triggers. Routing is semantic, so new capabilities are added by registering a descriptor — no workflow redesign. The Director selects and orders a subset per production; the agents below are in active use today.</p>
+      </div>
+      </div>
+      <div class="tags" style="margin-bottom:44px">
+        <span class="tag">Narrative</span>
+        <span class="tag">Travelogue</span>
+        <span class="tag">Explainer</span>
+        <span class="tag">News Broadcast</span>
+        <span class="tag">Advertisement</span>
+        <span class="tag">Adaptation</span>
+        <span class="tag">Comedy</span>
+        <span class="tag">Keyframe Sheet</span>
+        <span class="tag">Shot Prompt</span>
+        <span class="tag">Clip</span>
+        <span class="tag">Narration</span>
+        <span class="tag">Storybook</span>
+        <span class="tag">Illustration</span>
+        <span class="tag">Narrator</span>
+        <span class="tag">Voiceover</span>
+        <span class="tag">Music</span>
+        <span class="tag">Ambience</span>
+        <span class="tag">Audio Mix</span>
+        <span class="tag">Video Analysis</span>
+        <span class="tag">Highlight</span>
+        <span class="tag">Style Transfer</span>
+        <span class="tag">Video Extend</span>
+        <span class="tag">Upscale</span>
+        <span class="tag">Brief Enricher</span>
+        <span class="tag">Image Intake</span>
+        <span class="tag">Video Intake</span>
+        <span class="tag">Transcription</span>
+        <span class="tag">Translation</span>
+        <span class="tag">Compositor</span>
+      </div>
+      <div class="chart-card" style="max-width:1080px;margin:0 auto 18px">
+        <h3 class="chart-title">Capability coverage</h3>
+        <p class="chart-sub">Can the system take this kind of input, and can it produce this kind of output? This
+          checklist compares what each system explicitly supports — not how well it does it — against six published
+          multi-agent systems. A cross means not explicitly demonstrated in that system's paper, not necessarily an
+          inherent inability.</p>
+        <div class="cov-table-wrap">
+          <table class="cov-table">
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th class="ours-col">FrameWorkers<br />(ours)</th>
+                <th>UniVA</th>
+                <th>Co-Director</th>
+                <th>MovieAgent</th>
+                <th>Anim-<br />Director</th>
+                <th>AniMaker</th>
+                <th>MM-Story<br />Agent</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="group-row"><td colspan="8">Supported inputs (each row is in addition to a base instruction)</td></tr>
+              <tr><td>Instruction only</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><td>+ raw source text</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ script</td><td class="ours-col yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ reference image(s)</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ video asset(s)</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ audio asset(s)</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ script + reference image(s)</td><td class="ours-col yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ script + audio asset(s)</td><td class="ours-col yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ reference image(s) + video asset(s)</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>+ script + reference image(s) + audio asset(s)</td><td class="ours-col yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr class="group-row"><td colspan="8">Output properties</td></tr>
+              <tr><td>Multi-shot dynamic video</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td></tr>
+              <tr><td>Image-sequence / storybook video</td><td class="ours-col yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Refined existing video</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td></tr>
+              <tr><td>Speech / voice-over audio</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><td>Music / Foley / sound effects</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+              <tr><td>Subtitles</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td><td class="yes">✓</td><td class="no">✗</td></tr>
+              <tr><td>Final audiovisual composition</td><td class="ours-col yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr class="total-row"><td>Total</td><td class="ours-col">17/17</td><td>12/17</td><td>6/17</td><td>10/17</td><td>4/17</td><td>5/17</td><td>5/17</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="chart-card" style="max-width:1080px;margin:18px auto 0">
+        <h3 class="chart-title">Add a new specialist — no retraining</h3>
+        <p class="chart-sub">A fixed pipeline must be redesigned to gain a new capability. Here we register two specialists the Director never saw during training — by dropping in a descriptor only — and measure whether it selects them correctly and whether the resulting production runs.</p>
+        <div class="ext-grid">
+          <div class="ext-card">
+            <p class="ext-name">ComedyAgent</p>
+            <span class="ext-tag">unseen · added post-training</span>
+            <div class="ext-metrics">
+              <div class="ext-metric"><div class="v">93.0%</div><div class="k">correctly selected</div></div>
+              <div class="ext-metric"><div class="v">99.5%</div><div class="k">workflow passes</div></div>
+            </div>
+          </div>
+          <div class="ext-card">
+            <p class="ext-name">ScreenwriterAgent</p>
+            <span class="ext-tag">unseen · added post-training</span>
+            <div class="ext-metrics">
+              <div class="ext-metric"><div class="v">99.2%</div><div class="k">correctly selected</div></div>
+              <div class="ext-metric"><div class="v">88.8%</div><div class="k">workflow passes</div></div>
+            </div>
+          </div>
+        </div>
+        <p class="chart-sub" style="margin-top:16px">The Director generalizes to new sub-agents from their descriptor alone — capability grows by registration, not redesign.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="section-head">
+        <div class="eyebrow" style="margin-bottom:12px">Full system</div>
+        <h2 class="section-title">End-to-end <span class="gtext">results</span></h2>
+        <p class="section-sub">Do the three modules add up to better films? The finished videos themselves, scored blind
+          against four external baselines (S-Agent, UniVA, Anim-Director, MovieAgent) across two studies — by a
+          multimodal LLM judge and by human evaluators.</p>
+      </div>
+      <div class="chart-card" style="max-width:1080px;margin:0 auto 18px">
+          <h3 class="chart-title">End-to-end video quality — automatic</h3>
+          <p class="chart-sub">Not a pipeline metric — this scores the finished film itself. A multimodal LLM judge,
+            blind to which system made which film, rates it 1–5, across our two evaluation studies.</p>
+
+          <p class="mini-label">Study 1 — vs. S-Agent &amp; UniVA (main benchmark)</p>
+          <div class="hbar-group" style="margin-bottom:22px">
+            <div class="hbar-row ours">
+              <span class="hbar-label">FrameWorkers (ours)</span>
+              <div class="hbar-track"><div class="hbar-fill ours" style="width:86.4%"></div></div>
+              <span class="hbar-value">4.32</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">UniVA</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:85.4%"></div></div>
+              <span class="hbar-value">4.27</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">S-Agent (single-agent)</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:81.6%"></div></div>
+              <span class="hbar-value">4.08</span>
+            </div>
+          </div>
+
+          <p class="mini-label">Study 2 — vs. Anim-Director &amp; MovieAgent (story-level benchmark)</p>
+          <div class="hbar-group">
+            <div class="hbar-row ours">
+              <span class="hbar-label">FrameWorkers (ours)</span>
+              <div class="hbar-track"><div class="hbar-fill ours" style="width:80.8%"></div></div>
+              <span class="hbar-value">4.04</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">Anim-Director</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:57.6%"></div></div>
+              <span class="hbar-value">2.88</span>
+            </div>
+            <div class="hbar-row">
+              <span class="hbar-label">MovieAgent</span>
+              <div class="hbar-track"><div class="hbar-fill base" style="width:36.0%"></div></div>
+              <span class="hbar-value">1.80</span>
+            </div>
+          </div>
+
+          <p class="chart-sub" style="margin-top:16px">Study 1 also highest on frame-level CLIP video-text alignment: 25.15 (ours) vs. 24.94 (S-Agent) and 24.66 (UniVA).</p>
+        </div>
+
+      <div class="chart-card" style="max-width:1080px;margin:18px auto 0">
+        <h3 class="chart-title">End-to-end video quality — human evaluation</h3>
+        <p class="chart-sub">The same finished films, this time rated blind by human evaluators (1–5) on three axes,
+          across our two evaluation studies.</p>
+
+        <p class="mini-label">Study 1 — vs. S-Agent &amp; UniVA (main benchmark)</p>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Instruction following</p>
+        <div class="hbar-group" style="margin-bottom:22px">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:60.2%"></div></div>
+            <span class="hbar-value">3.01</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">UniVA</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:56.4%"></div></div>
+            <span class="hbar-value">2.82</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">S-Agent (single-agent)</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:52.6%"></div></div>
+            <span class="hbar-value">2.63</span>
+          </div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Temporal consistency</p>
+        <div class="hbar-group" style="margin-bottom:22px">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:63.8%"></div></div>
+            <span class="hbar-value">3.19</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">UniVA</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:58.0%"></div></div>
+            <span class="hbar-value">2.90</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">S-Agent (single-agent)</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:53.4%"></div></div>
+            <span class="hbar-value">2.67</span>
+          </div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Realism</p>
+        <div class="hbar-group">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:60.0%"></div></div>
+            <span class="hbar-value">3.00</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">UniVA</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:57.2%"></div></div>
+            <span class="hbar-value">2.86</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">S-Agent (single-agent)</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:53.6%"></div></div>
+            <span class="hbar-value">2.68</span>
+          </div>
+        </div>
+
+        <p class="chart-sub" style="margin-top:16px">Highest on every dimension and on 8 of 9 individual sub-questions — UniVA edges ahead only on two instruction-following sub-questions.</p>
+
+        <p class="mini-label" style="margin-top:26px;padding-top:20px;border-top:1px solid var(--line)">Study 2 — vs. Anim-Director &amp; MovieAgent (story-level benchmark)</p>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Instruction following</p>
+        <div class="hbar-group" style="margin-bottom:22px">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:70.0%"></div></div>
+            <span class="hbar-value">3.50</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Anim-Director</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:55.8%"></div></div>
+            <span class="hbar-value">2.79</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">MovieAgent</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:40.4%"></div></div>
+            <span class="hbar-value">2.02</span>
+          </div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Temporal consistency</p>
+        <div class="hbar-group" style="margin-bottom:22px">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:61.8%"></div></div>
+            <span class="hbar-value">3.09</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Anim-Director</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:49.8%"></div></div>
+            <span class="hbar-value">2.49</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">MovieAgent</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:45.6%"></div></div>
+            <span class="hbar-value">2.28</span>
+          </div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Realism</p>
+        <div class="hbar-group" style="margin-bottom:22px">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:62.6%"></div></div>
+            <span class="hbar-value">3.13</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Anim-Director</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:54.6%"></div></div>
+            <span class="hbar-value">2.73</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">MovieAgent</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:54.4%"></div></div>
+            <span class="hbar-value">2.72</span>
+          </div>
+        </div>
+
+        <p style="margin:0 0 10px;font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.06em">Overall</p>
+        <div class="hbar-group">
+          <div class="hbar-row ours">
+            <span class="hbar-label">FrameWorkers (ours)</span>
+            <div class="hbar-track"><div class="hbar-fill ours" style="width:64.2%"></div></div>
+            <span class="hbar-value">3.21</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">Anim-Director</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:53.0%"></div></div>
+            <span class="hbar-value">2.65</span>
+          </div>
+          <div class="hbar-row">
+            <span class="hbar-label">MovieAgent</span>
+            <div class="hbar-track"><div class="hbar-fill base" style="width:47.6%"></div></div>
+            <span class="hbar-value">2.38</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="cta-note">From our paper, <i>FrameWorkers: A Dynamic Multi-Agent Framework for Automated AIGC Video Production</i> — currently under review.</p>
+    </div>
+  </section>
+
+  <section class="section" id="team">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="section-title">The <span class="gtext">team</span></h2>
+        <p class="section-sub">FrameWorkers is a research project from INSAIT.</p>
+      </div>
+      <p class="team-authors"><a href="https://insait.ai/zhendong-li/" target="_blank" rel="noopener noreferrer">Zhendong Li</a><sup>1</sup>, <a href="https://insait.ai/lei-sun/" target="_blank" rel="noopener noreferrer">Lei Sun</a><sup>1</sup>, <a href="https://insait.ai/letian-shi/" target="_blank" rel="noopener noreferrer">Letian Shi</a><sup>1</sup>, <a href="https://insait.ai/deheng-zhang/" target="_blank" rel="noopener noreferrer">Deheng Zhang</a><sup>1</sup>, <a href="https://insait.ai/ruibo-ming/" target="_blank" rel="noopener noreferrer">Ruibo Ming</a><sup>1</sup>, <a href="https://insait.ai/dr-mengshun-hu/" target="_blank" rel="noopener noreferrer">Mengshun Hu</a><sup>1</sup>, <a href="https://insait.ai/dannong-xu/" target="_blank" rel="noopener noreferrer">Dannong Xu</a><sup>1</sup>, <a href="https://jianwang-cmu.github.io/" target="_blank" rel="noopener noreferrer">Jian Wang</a><sup>2</sup>, <a href="https://insait.ai/dr-danda-paudel/" target="_blank" rel="noopener noreferrer">Danda Pani Paudel</a><sup>1</sup>, <a href="https://insait.ai/prof-luc-van-gool/" target="_blank" rel="noopener noreferrer">Luc Van Gool</a><sup>1</sup>, <a href="https://insait.ai/dr-jinjin-gu/" target="_blank" rel="noopener noreferrer">Jinjin Gu</a><sup>1</sup></p>
+      <p class="team-affil"><sup>1</sup>INSAIT, Sofia University "St. Kliment Ohridski", Sofia, Bulgaria&emsp;&emsp;<sup>2</sup>Snap Inc., New York, USA</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="brand-group">
+          <a class="brand" href="index.html"><img src="assets/logo_wordmark_dark.png" alt="FrameWorkers" class="brand-logo" /></a>
+          <div class="brand-byline">
+            <span class="by-text">by</span>
+            <a href="https://insait.ai" target="_blank" rel="noopener noreferrer" class="insait-link">
+              <img src="assets/insait-logo-white.svg" alt="INSAIT" class="insait-logo" />
+            </a>
+          </div>
+        </div>
+        <p>Prompt to film, end to end. An AI film director that plans a custom production and orchestrates
+          a crew of specialist agents — turning any input into a finished short with cinematic shots,
+          voice, score, and native sound.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+          <a href="#" aria-label="Twitter"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 4.9c-.8.4-1.7.6-2.6.8a4.5 4.5 0 0 0 2-2.5c-.9.5-1.9.9-2.9 1.1a4.5 4.5 0 0 0-7.7 4.1A12.8 12.8 0 0 1 2.5 3.9a4.5 4.5 0 0 0 1.4 6 4.4 4.4 0 0 1-2-.6v.1a4.5 4.5 0 0 0 3.6 4.4 4.5 4.5 0 0 1-2 .1 4.5 4.5 0 0 0 4.2 3.1A9 9 0 0 1 1 18.6a12.7 12.7 0 0 0 6.9 2c8.3 0 12.8-6.9 12.8-12.8v-.6c.9-.6 1.6-1.4 2.3-2.3z"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.98 3.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.7-2 4 0 4.7 2.6 4.7 5.9V21H21v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9V21H13z"/></svg></a>
+          <a href="#" aria-label="Dribbble"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5 8c4 2 9 3 14 1.5M8.5 4.5C12 8 14 13 14.5 19.5M3.5 13.5c5-1.5 9 .5 12 5"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-links">
+        <div class="lbl">Quick links</div>
+        <a href="index.html">Home</a>
+        <a href="films.html">Films</a>
+        <a href="about.html">Research</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 FrameWorkers. All rights reserved.</span>
+      <span class="legal"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></span>
+    </div>
+  </footer>
+
+</body>
+</html>
